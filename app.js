@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id);
-const STORE={name:"va_name",history:"va_history",theme:"va_theme",voice:"va_voice"};
+const STORE={name:"va_name",history:"va_history",theme:"va_theme",voice:"va_voice",api:"va_api_base"};
 const state={history:[],listening:false,speaking:true,busy:false};
 const systemPrompt=`Ты — русскоязычный помощник. Верни строго JSON:
 {"answer":"краткий ответ","intent":"none|light_on|light_off","room":"kitchen|bedroom|living_room|unknown"}
@@ -16,7 +16,7 @@ function localIntent(text){const t=text.toLowerCase(),room=t.includes("кух")?
 if(/(включи|зажги|включить).{0,30}(свет|ламп)/.test(t))return{answer:"Демонстрационная команда: включить свет.",intent:"light_on",room};
 if(/(выключи|погаси|выключить).{0,30}(свет|ламп)/.test(t))return{answer:"Демонстрационная команда: выключить свет.",intent:"light_off",room};return null;}
 async function askLLM(){const messages=[{role:"system",content:systemPrompt},...state.history.slice(-12).map(m=>({role:m.role,content:m.content}))];
-const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});if(!r.ok)throw Error("Сервер ИИ недоступен");const d=await r.json();
+const base=(localStorage.getItem(STORE.api)||"").replace(/\/$/,"");const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});if(!r.ok)throw Error("Сервер ИИ недоступен");const d=await r.json();
 try{return JSON.parse((d.content||"").replace(/^```json/i,"").replace(/```$/,"").trim());}catch{return{answer:d.content||"Не удалось разобрать ответ.",intent:"none",room:"unknown"};}}
 async function executeIntent(r){if(!["light_on","light_off"].includes(r.intent))return;const action=r.intent;const room=r.room||"unknown";$("haResult").textContent=`Эмулятор: ${action==="light_on"?"включить":"выключить"} свет; помещение: ${room}. Реальное устройство не менялось.`;}
 async function handle(text){if(!text.trim()||state.busy)return;state.busy=true;$("message").value="";add("user",text);status("Думаю…");
@@ -25,6 +25,8 @@ if(!result||typeof result.answer!=="string")result={answer:"Некорректн
 }finally{state.busy=false;if(!$("status").textContent.startsWith("Говорю"))status("Готов к работе");}}
 $("sendForm").addEventListener("submit",e=>{e.preventDefault();handle($("message").value);});
 $("saveName").addEventListener("click",()=>{const n=$("username").value.trim();localStorage.setItem(STORE.name,n);status(n?"Имя сохранено":"Имя очищено");});
+$("apiBase").value=localStorage.getItem(STORE.api)||"";
+$("saveApi").addEventListener("click",()=>{const v=$("apiBase").value.trim().replace(/\/$/,"");localStorage.setItem(STORE.api,v);status(v?"Адрес сервера сохранён":"Используется текущий сервер");});
 $("clear").addEventListener("click",()=>{state.history=[];save();render();if("speechSynthesis"in window)speechSynthesis.cancel();});
 $("voiceToggle").addEventListener("click",()=>{state.speaking=!state.speaking;localStorage.setItem(STORE.voice,String(state.speaking));$("voiceToggle").textContent="Озвучка: "+(state.speaking?"включена":"выключена");});
 $("stopSpeech").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();status("Озвучка остановлена");});
