@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="Бесплатный голосовой ИИ-помощник">
+<title>Голосовой помощник PRO</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--text:#eef4ff;--muted:#9aabc4;--accent:#70a5ff;--line:#293750}
+[data-theme=light]{color-scheme:light;--bg:#eef3fa;--panel:#fff;--text:#182337;--muted:#61718a;--accent:#2769d8;--line:#d6dfec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(23px,5vw,32px);margin:8px 0}.sub,.hint{color:var(--muted);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+input,textarea,button{font:inherit}input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:76px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
+button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+#mic{width:76px;height:76px;border-radius:50%;font-size:28px;display:block;margin:8px auto}#mic.listening{background:#e34f65;box-shadow:0 0 0 9px #e34f6522}
+#status{text-align:center;color:var(--accent);font-weight:650;min-height:25px}#chat{display:flex;flex-direction:column;gap:10px;max-height:48vh;overflow:auto}
+.msg{padding:11px 13px;border-radius:14px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#2459a6;color:white}
+.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toolbar button{font-size:13px}.small{font-size:12px;color:var(--muted)}@media(min-width:600px){main{padding-top:36px}.panel{padding:20px}}
+</style></head><body><main>
+<div class="top"><div><div class="sub">Локальный ИИ · голос · умный дом</div><h1>Голосовой помощник PRO</h1></div><button id="theme" class="secondary" type="button">☀️ / 🌙</button></div>
+<section class="panel"><label class="small" for="username">Как к вам обращаться?</label><div class="row" style="margin-top:6px"><input id="username" maxlength="40" placeholder="Ваше имя"><button id="saveName" type="button">Сохранить</button></div>
+<div class="toolbar"><button id="voiceToggle" class="secondary" type="button">Озвучка: включена</button><button id="clear" class="secondary" type="button">Очистить историю</button></div></section>
+<section class="panel"><div id="chat" aria-live="polite"></div><button id="mic" type="button" title="Начать распознавание">🎙️</button><div id="status" role="status">Готов к работе</div>
+<p class="hint" id="speechHint">Нажмите микрофон или напишите сообщение ниже.</p><form id="sendForm"><textarea id="message" placeholder="Напишите сообщение..." required></textarea>
+<div class="row" style="margin-top:8px"><button type="submit" style="flex:1">Отправить</button><button id="stopSpeech" class="secondary" type="button">Стоп</button></div></form></section>
+<section class="panel"><strong>Умный дом — демонстрационный режим</strong><p class="hint">Команды «включи свет на кухне» и «выключи свет в спальне» пока только имитируются.</p><div id="haResult" class="small">Эмулятор готов.</div></section>
+<p class="small">История хранится в этом браузере. Распознавание речи может использовать облачную службу браузера. GitHub Pages публикует интерфейс; для ИИ нужен отдельно запущенный сервер.</p>
+</main><script src="./app.js" defer></script></body></html>
