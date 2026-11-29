@@ -13,7 +13,7 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  key: "alice_auth_key", geminiKey: "jack_gemini_key", provider: "jack_provider",
+  key: "alice_auth_key", geminiKey: "jack_gemini_key", openrouterKey: "jack_openrouter_key", openrouterModel: "jack_openrouter_model", openrouterManualModel: "jack_openrouter_manual_model", provider: "jack_provider",
   ollamaUrl: "jack_ollama_url", geminiModel: "jack_gemini_model",
   name: "alice_user_name", history: "alice_history", voice: "alice_voice",
   model: "alice_model", speak: "alice_speak"
@@ -62,9 +62,10 @@ function renderHistory() {
   }
   history.forEach(item => renderMessage(item.role, item.content));
 }
-function getProvider() { return localStorage.getItem(STORAGE.provider) || "gemini"; }
+function getProvider() { return localStorage.getItem(STORAGE.provider) || "openrouter"; }
 function hasProviderCredentials() {
   const provider = getProvider();
+  if (provider === "openrouter") return !!localStorage.getItem(STORAGE.openrouterKey)?.trim();
   if (provider === "gemini") return !!localStorage.getItem(STORAGE.geminiKey)?.trim();
   if (provider === "gigachat") return !!localStorage.getItem(STORAGE.key)?.trim();
   return true;
@@ -72,12 +73,14 @@ function hasProviderCredentials() {
 function updateMode() {
   const provider = getProvider();
   const ready = hasProviderCredentials();
-  modeBadge.textContent = ready ? (provider === "ollama" ? "Локальный ИИ · Ollama" : provider === "gemini" ? "Google Gemini" : "GigaChat") : "Добавь API-ключ в настройках";
+  modeBadge.textContent = ready ? (provider === "ollama" ? "Локальный ИИ · Ollama" : provider === "gemini" ? "Google Gemini" : provider === "openrouter" ? "OpenRouter · бесплатные модели" : "GigaChat") : "Добавь API-ключ в настройках";
   modeBadge.classList.toggle("hidden", false);
 }
 function updateProviderFields() {
   const provider = $("providerSelect").value;
+  $("openrouterSettings").classList.toggle("hidden", provider !== "openrouter");
   $("geminiSettings").classList.toggle("hidden", provider !== "gemini");
+  $("openrouterManualWrap").classList.toggle("hidden", $("openrouterModelSelect").value !== "manual");
   $("ollamaSettings").classList.toggle("hidden", provider !== "ollama");
   $("gigachatSettings").classList.toggle("hidden", provider !== "gigachat");
 }
@@ -200,6 +203,39 @@ micBtn.addEventListener("click", () => {
   try { recognition.start(); } catch { setStatus("Микрофон уже активен."); }
 });
 
+async function requestOpenRouter(userText) {
+  const key = localStorage.getItem(STORAGE.openrouterKey)?.trim();
+  if (!key) throw new Error("Добавь OpenRouter API key в настройках Джека. Создать ключ можно на openrouter.ai/keys.");
+  const selectedModel = localStorage.getItem(STORAGE.openrouterModel) || "openrouter/free";
+  const model = selectedModel === "manual"
+    ? (localStorage.getItem(STORAGE.openrouterManualModel) || "").trim()
+    : selectedModel;
+  if (!model) throw new Error("Укажи ID модели OpenRouter или выбери автоматический подбор бесплатной модели.");
+  const context = history.slice(0, -1).slice(-CONFIG.contextMessages).map(item => ({role:item.role, content:item.content}));
+  const name = getName();
+  const messages = [{role:"system",content:CONFIG.systemPrompt},...context,{role:"user",content:name ? `Обращайся ко мне по имени ${name}, если это уместно.\\n${userText}` : userText}];
+  let response;
+  try {
+    response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key,"HTTP-Referer":"https://1979207-lab.github.io/Voice-Assistant-PRO/","X-Title":"Джек — голосовой помощник"},
+      body:JSON.stringify({model,messages,temperature:0.7,max_tokens:700})
+    });
+  } catch { throw new Error("Не удалось подключиться к OpenRouter. Проверь интернет или доступность сервиса."); }
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) {
+    const message = data?.error?.message || data?.message || "";
+    if (response.status === 401) throw new Error("OpenRouter: API-ключ недействителен. Проверь ключ.");
+    if (response.status === 402) throw new Error("OpenRouter: для выбранной модели нужны средства на балансе. Выбери бесплатную модель.");
+    if (response.status === 403) throw new Error("OpenRouter: доступ к модели запрещён. Попробуй другую бесплатную модель. " + message);
+    if (response.status === 429) throw new Error("Лимит бесплатных запросов OpenRouter исчерпан или модель перегружена. Попробуй позже.");
+    throw new Error(message || `Ошибка OpenRouter: HTTP ${response.status}`);
+  }
+  const answer = data?.choices?.[0]?.message?.content;
+  if (typeof answer !== "string" || !answer.trim()) throw new Error("OpenRouter не вернул текстовый ответ.");
+  return answer.trim();
+}
+
 async function requestGemini(userText) {
   const key = localStorage.getItem(STORAGE.geminiKey)?.trim();
   if (!key) throw new Error("Добавь Gemini API key в настройках Джека. Получить его можно на aistudio.google.com/apikey.");
@@ -264,7 +300,8 @@ async function sendMessage(text) {
     setStatus("Думаю…");
     const provider = getProvider();
     let answer;
-    if (provider === "gemini") answer = await requestGemini(text);
+    if (provider === "openrouter") answer = await requestOpenRouter(text);
+    else if (provider === "gemini") answer = await requestGemini(text);
     else if (provider === "ollama") answer = await requestOllama(text);
     else answer = await requestGigaChat(text);
     saveMessage("assistant", answer);
@@ -299,6 +336,9 @@ $("closeSettings").addEventListener("click", () => $("settings").classList.remov
 function openSettings() {
   $("nameInput").value = getName();
   $("providerSelect").value = getProvider();
+  $("openrouterKeyInput").value = localStorage.getItem(STORAGE.openrouterKey) || "";
+  $("openrouterModelSelect").value = localStorage.getItem(STORAGE.openrouterModel) || "openrouter/free";
+  $("openrouterManualModel").value = localStorage.getItem(STORAGE.openrouterManualModel) || "";
   $("geminiKeyInput").value = localStorage.getItem(STORAGE.geminiKey) || "";
   $("geminiModelSelect").value = localStorage.getItem(STORAGE.geminiModel) || "gemini-2.5-flash";
   $("ollamaUrlInput").value = localStorage.getItem(STORAGE.ollamaUrl) || "http://localhost:8080";
@@ -320,11 +360,15 @@ function loadVoices() {
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
 $("providerSelect").addEventListener("change", updateProviderFields);
+$("openrouterModelSelect").addEventListener("change", updateProviderFields);
 $("saveSettings").addEventListener("click", () => {
   localStorage.setItem(STORAGE.name, $("nameInput").value.trim());
   const newKey = $("keyInput").value.trim(), oldKey = localStorage.getItem(STORAGE.key);
   localStorage.setItem(STORAGE.key, newKey);
   localStorage.setItem(STORAGE.geminiKey, $("geminiKeyInput").value.trim());
+  localStorage.setItem(STORAGE.openrouterKey, $("openrouterKeyInput").value.trim());
+  localStorage.setItem(STORAGE.openrouterModel, $("openrouterModelSelect").value);
+  localStorage.setItem(STORAGE.openrouterManualModel, $("openrouterManualModel").value.trim());
   localStorage.setItem(STORAGE.provider, $("providerSelect").value);
   localStorage.setItem(STORAGE.geminiModel, $("geminiModelSelect").value);
   localStorage.setItem(STORAGE.ollamaUrl, $("ollamaUrlInput").value.trim().replace(/\\/$/, ""));
