@@ -13,8 +13,9 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  key: "alice_auth_key", name: "alice_user_name",
-  history: "alice_history", voice: "alice_voice",
+  key: "alice_auth_key", geminiKey: "jack_gemini_key", provider: "jack_provider",
+  ollamaUrl: "jack_ollama_url", geminiModel: "jack_gemini_model",
+  name: "alice_user_name", history: "alice_history", voice: "alice_voice",
   model: "alice_model", speak: "alice_speak"
 };
 
@@ -61,8 +62,24 @@ function renderHistory() {
   }
   history.forEach(item => renderMessage(item.role, item.content));
 }
+function getProvider() { return localStorage.getItem(STORAGE.provider) || "gemini"; }
+function hasProviderCredentials() {
+  const provider = getProvider();
+  if (provider === "gemini") return !!localStorage.getItem(STORAGE.geminiKey)?.trim();
+  if (provider === "gigachat") return !!localStorage.getItem(STORAGE.key)?.trim();
+  return true;
+}
 function updateMode() {
-  modeBadge.classList.toggle("hidden", !!localStorage.getItem(STORAGE.key)?.trim());
+  const provider = getProvider();
+  const ready = hasProviderCredentials();
+  modeBadge.textContent = ready ? (provider === "ollama" ? "Локальный ИИ · Ollama" : provider === "gemini" ? "Google Gemini" : "GigaChat") : "Добавь API-ключ в настройках";
+  modeBadge.classList.toggle("hidden", false);
+}
+function updateProviderFields() {
+  const provider = $("providerSelect").value;
+  $("geminiSettings").classList.toggle("hidden", provider !== "gemini");
+  $("ollamaSettings").classList.toggle("hidden", provider !== "ollama");
+  $("gigachatSettings").classList.toggle("hidden", provider !== "gigachat");
 }
 
 function fallbackAnswer(text) {
@@ -183,6 +200,56 @@ micBtn.addEventListener("click", () => {
   try { recognition.start(); } catch { setStatus("Микрофон уже активен."); }
 });
 
+async function requestGemini(userText) {
+  const key = localStorage.getItem(STORAGE.geminiKey)?.trim();
+  if (!key) throw new Error("Добавь Gemini API key в настройках Джека. Получить его можно на aistudio.google.com/apikey.");
+  const model = localStorage.getItem(STORAGE.geminiModel) || "gemini-2.5-flash";
+  const context = history.slice(0, -1).slice(-CONFIG.contextMessages).map(item => ({
+    role: item.role === "assistant" ? "model" : "user",
+    parts: [{text: item.content}]
+  }));
+  const name = getName();
+  const contents = [...context, {role:"user", parts:[{text:name ? `Обращайся ко мне по имени ${name}, если это уместно.\\n${userText}` : userText}]}];
+  let response;
+  try {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json", "x-goog-api-key":key},
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:CONFIG.systemPrompt}]},
+        contents,
+        generationConfig:{temperature:0.7, maxOutputTokens:700}
+      })
+    });
+  } catch { throw new Error("Не удалось подключиться к Gemini. Проверь интернет и доступность Google AI."); }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = data?.error?.message || "";
+    if (response.status === 400 || response.status === 403) throw new Error("Gemini отклонил запрос. Проверь API-ключ, доступ к модели и настройки проекта. " + message);
+    if (response.status === 401) throw new Error("Gemini: API-ключ недействителен.");
+    if (response.status === 429) throw new Error("Достигнут лимит Gemini. Подожди и повтори запрос.");
+    throw new Error(message || `Ошибка Gemini: HTTP ${response.status}`);
+  }
+  const answer = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+  if (!answer) throw new Error("Gemini не вернул текстовый ответ.");
+  return answer;
+}
+async function requestOllama(userText) {
+  const base = (localStorage.getItem(STORAGE.ollamaUrl) || "").trim().replace(/\\/$/, "");
+  const endpoint = base ? base + "/api/chat" : "/api/chat";
+  const context = history.slice(0, -1).slice(-CONFIG.contextMessages).map(item => ({role:item.role, content:item.content}));
+  const name = getName();
+  const messages = [{role:"system",content:CONFIG.systemPrompt},...context,{role:"user",content:name ? `Обращайся ко мне по имени ${name}, если это уместно.\\n${userText}` : userText}];
+  let response;
+  try {
+    response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+  } catch { throw new Error("Не удалось подключиться к локальному серверу Джека. На ПК открой http://localhost:8080 и проверь, что Ollama запущена."); }
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || `Ошибка локального сервера: HTTP ${response.status}`);
+  const answer = data.content || data.message?.content;
+  if (!answer?.trim()) throw new Error("Ollama вернула пустой ответ.");
+  return answer.trim();
+}
 async function sendMessage(text) {
   text = String(text || "").trim();
   if (!text || busy) return;
@@ -192,14 +259,11 @@ async function sendMessage(text) {
   saveMessage("user", text);
   try {
     setStatus("Думаю…");
+    const provider = getProvider();
     let answer;
-    if (!localStorage.getItem(STORAGE.key)?.trim()) {
-      answer = fallbackAnswer(text);
-      modeBadge.classList.remove("hidden");
-    } else {
-      modeBadge.classList.add("hidden");
-      answer = await requestGigaChat(text);
-    }
+    if (provider === "gemini") answer = await requestGemini(text);
+    else if (provider === "ollama") answer = await requestOllama(text);
+    else answer = await requestGigaChat(text);
     saveMessage("assistant", answer);
     renderMessage("assistant", answer);
     speak(answer);
@@ -212,6 +276,7 @@ async function sendMessage(text) {
     busy = false;
     micBtn.classList.remove("listening");
     micLabel.textContent = "Нажми и говори";
+    updateMode();
   }
 }
 $("chatForm").addEventListener("submit", event => { event.preventDefault(); sendMessage($("userInput").value); });
@@ -230,9 +295,14 @@ $("settingsBtn").addEventListener("pointerup", event => { event.preventDefault()
 $("closeSettings").addEventListener("click", () => $("settings").classList.remove("open"));
 function openSettings() {
   $("nameInput").value = getName();
+  $("providerSelect").value = getProvider();
+  $("geminiKeyInput").value = localStorage.getItem(STORAGE.geminiKey) || "";
+  $("geminiModelSelect").value = localStorage.getItem(STORAGE.geminiModel) || "gemini-2.5-flash";
+  $("ollamaUrlInput").value = localStorage.getItem(STORAGE.ollamaUrl) || "";
   $("keyInput").value = localStorage.getItem(STORAGE.key) || "";
   $("modelSelect").value = localStorage.getItem(STORAGE.model) || "GigaChat";
   $("speakCheckbox").checked = localStorage.getItem(STORAGE.speak) !== "false";
+  updateProviderFields();
   $("settings").classList.add("open"); loadVoices();
 }
 function loadVoices() {
@@ -246,10 +316,15 @@ function loadVoices() {
   select.value = previous;
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
+$("providerSelect").addEventListener("change", updateProviderFields);
 $("saveSettings").addEventListener("click", () => {
   localStorage.setItem(STORAGE.name, $("nameInput").value.trim());
   const newKey = $("keyInput").value.trim(), oldKey = localStorage.getItem(STORAGE.key);
   localStorage.setItem(STORAGE.key, newKey);
+  localStorage.setItem(STORAGE.geminiKey, $("geminiKeyInput").value.trim());
+  localStorage.setItem(STORAGE.provider, $("providerSelect").value);
+  localStorage.setItem(STORAGE.geminiModel, $("geminiModelSelect").value);
+  localStorage.setItem(STORAGE.ollamaUrl, $("ollamaUrlInput").value.trim().replace(/\\/$/, ""));
   if (newKey !== oldKey) { accessToken = null; tokenExpires = 0; }
   localStorage.setItem(STORAGE.voice, $("voiceSelect").value);
   localStorage.setItem(STORAGE.model, $("modelSelect").value);
