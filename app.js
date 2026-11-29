@@ -13,7 +13,7 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  key: "alice_auth_key", geminiKey: "jack_gemini_key", openrouterKey: "jack_openrouter_key", openrouterModel: "jack_openrouter_model", openrouterManualModel: "jack_openrouter_manual_model", provider: "jack_provider",
+  key: "alice_auth_key", naraKey: "jack_nararouter_key", naraModel: "jack_nararouter_model", geminiKey: "jack_gemini_key", openrouterKey: "jack_openrouter_key", openrouterModel: "jack_openrouter_model", openrouterManualModel: "jack_openrouter_manual_model", provider: "jack_provider",
   ollamaUrl: "jack_ollama_url", geminiModel: "jack_gemini_model",
   name: "alice_user_name", history: "alice_history", voice: "alice_voice",
   model: "alice_model", speak: "alice_speak"
@@ -70,6 +70,7 @@ function getProvider() {
 }
 function hasProviderCredentials() {
   const provider = getProvider();
+  if (provider === "nararouter") return !!localStorage.getItem(STORAGE.naraKey)?.trim();
   if (provider === "openrouter") return !!localStorage.getItem(STORAGE.openrouterKey)?.trim();
   if (provider === "gemini") return !!localStorage.getItem(STORAGE.geminiKey)?.trim();
   if (provider === "gigachat") return !!localStorage.getItem(STORAGE.key)?.trim();
@@ -78,11 +79,12 @@ function hasProviderCredentials() {
 function updateMode() {
   const provider = getProvider();
   const ready = hasProviderCredentials();
-  modeBadge.textContent = ready ? (provider === "ollama" ? "Локальный ИИ · Ollama" : provider === "gemini" ? "Google Gemini" : provider === "openrouter" ? "OpenRouter · бесплатные модели" : "GigaChat") : "Добавь API-ключ в настройках";
+  modeBadge.textContent = ready ? (provider === "nararouter" ? "NaraRouter · AI gateway" : provider === "ollama" ? "Локальный ИИ · Ollama" : provider === "gemini" ? "Google Gemini" : provider === "openrouter" ? "OpenRouter · бесплатные модели" : "GigaChat") : "Добавь API-ключ в настройках";
   modeBadge.classList.toggle("hidden", false);
 }
 function updateProviderFields() {
   const provider = $("providerSelect").value;
+  $("nararouterSettings").classList.toggle("hidden", provider !== "nararouter");
   $("openrouterSettings").classList.toggle("hidden", provider !== "openrouter");
   $("geminiSettings").classList.toggle("hidden", provider !== "gemini");
   $("openrouterManualWrap").classList.toggle("hidden", $("openrouterModelSelect").value !== "manual");
@@ -241,6 +243,35 @@ async function requestOpenRouter(userText) {
   return answer.trim();
 }
 
+async function requestNaraRouter(userText) {
+  const key = localStorage.getItem(STORAGE.naraKey)?.trim();
+  if (!key) throw new Error("Добавь NaraRouter API key в настройках. Ключ начинается с sk-nry-.");
+  const model = (localStorage.getItem(STORAGE.naraModel) || "auto/bynara").trim() || "auto/bynara";
+  const context = history.slice(0, -1).slice(-CONFIG.contextMessages).map(item => ({role:item.role, content:item.content}));
+  const name = getName();
+  const messages = [{role:"system",content:CONFIG.systemPrompt},...context,{role:"user",content:name ? `Обращайся ко мне по имени ${name}, если это уместно.\\n${userText}` : userText}];
+  let response;
+  try {
+    response = await fetch("https://router.bynara.id/v1/chat/completions", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key,"Accept":"application/json"},
+      body:JSON.stringify({model,messages,temperature:0.7,max_tokens:700})
+    });
+  } catch { throw new Error("Не удалось подключиться к NaraRouter. Проверь интернет и доступность сервиса."); }
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) {
+    const message = data?.error?.message || data?.message || "";
+    if (response.status === 401) throw new Error("NaraRouter: API-ключ недействителен. Проверь ключ.");
+    if (response.status === 402) throw new Error("NaraRouter: недостаточно средств или не подключён подходящий тариф. Проверь баланс и тариф в кабинете.");
+    if (response.status === 403) throw new Error("NaraRouter: доступ к модели запрещён для твоего тарифа. Проверь доступные модели.");
+    if (response.status === 429) throw new Error("NaraRouter: превышен лимит запросов или дневная квота. Попробуй позже.");
+    throw new Error(message || `Ошибка NaraRouter: HTTP ${response.status}`);
+  }
+  const answer = data?.choices?.[0]?.message?.content;
+  if (typeof answer !== "string" || !answer.trim()) throw new Error("NaraRouter не вернул текстовый ответ.");
+  return answer.trim();
+}
+
 async function requestGemini(userText) {
   const key = localStorage.getItem(STORAGE.geminiKey)?.trim();
   if (!key) throw new Error("Добавь Gemini API key в настройках Джека. Получить его можно на aistudio.google.com/apikey.");
@@ -305,7 +336,8 @@ async function sendMessage(text) {
     setStatus("Думаю…");
     const provider = getProvider();
     let answer;
-    if (provider === "openrouter") answer = await requestOpenRouter(text);
+    if (provider === "nararouter") answer = await requestNaraRouter(text);
+    else if (provider === "openrouter") answer = await requestOpenRouter(text);
     else if (provider === "gemini") answer = await requestGemini(text);
     else if (provider === "ollama") answer = await requestOllama(text);
     else answer = await requestGigaChat(text);
@@ -377,6 +409,8 @@ async function loadOpenRouterModels() {
 function openSettings() {
   $("nameInput").value = getName();
   $("providerSelect").value = getProvider();
+  $("nararouterKeyInput").value = localStorage.getItem(STORAGE.naraKey) || "";
+  $("nararouterModelInput").value = localStorage.getItem(STORAGE.naraModel) || "auto/bynara";
   $("openrouterKeyInput").value = localStorage.getItem(STORAGE.openrouterKey) || "";
   $("openrouterModelSelect").value = localStorage.getItem(STORAGE.openrouterModel) || "openrouter/free";
   $("openrouterManualModel").value = localStorage.getItem(STORAGE.openrouterManualModel) || "";
@@ -409,6 +443,8 @@ $("saveSettings").addEventListener("click", () => {
   const newKey = $("keyInput").value.trim(), oldKey = localStorage.getItem(STORAGE.key);
   localStorage.setItem(STORAGE.key, newKey);
   localStorage.setItem(STORAGE.geminiKey, $("geminiKeyInput").value.trim());
+  localStorage.setItem(STORAGE.naraKey, $("nararouterKeyInput").value.trim());
+  localStorage.setItem(STORAGE.naraModel, $("nararouterModelInput").value.trim() || "auto/bynara");
   localStorage.setItem(STORAGE.openrouterKey, $("openrouterKeyInput").value.trim());
   localStorage.setItem(STORAGE.openrouterModel, $("openrouterModelSelect").value);
   localStorage.setItem(STORAGE.openrouterManualModel, $("openrouterManualModel").value.trim());
