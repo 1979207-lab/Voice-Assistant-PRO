@@ -1,13 +1,13 @@
 "use strict";
 
-// Алиса PRO. Ключ хранится только в localStorage этого браузера.
+// Джек — голосовой помощник. Ключ хранится только в localStorage этого браузера.
 // Прямой вызов GigaChat из браузера может быть заблокирован CORS-политикой.
 
 const CONFIG = {
   oauthUrl: "https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
   apiUrl: "https://gigachat.devices.sberbank.ru/api/v1/chat/completions",
   scope: "GIGACHAT_API_PERS",
-  systemPrompt: "Ты — голосовой помощник Алиса. Отвечай кратко (1–2 предложения), дружелюбно, на русском.",
+  systemPrompt: "Ты — голосовой помощник Джек. Отвечай кратко (1–2 предложения), дружелюбно, на русском.",
   maxHistory: 50,
   contextMessages: 10
 };
@@ -46,7 +46,7 @@ function renderMessage(role, content) {
   item.className = "message " + (role === "user" ? "user" : "assistant");
   const label = document.createElement("span");
   label.className = "message-label";
-  label.textContent = role === "user" ? "ВЫ" : "АЛИСА";
+  label.textContent = role === "user" ? "ВЫ" : "ДЖЕК";
   const body = document.createElement("div");
   body.textContent = content;
   item.append(label, body);
@@ -56,7 +56,7 @@ function renderMessage(role, content) {
 function renderHistory() {
   chat.replaceChildren();
   if (!history.length) {
-    renderMessage("assistant", "Привет! Я Алиса. Чем могу помочь?");
+    renderMessage("assistant", "Привет! Я Джек. Чем могу помочь?");
     return;
   }
   history.forEach(item => renderMessage(item.role, item.content));
@@ -205,7 +205,7 @@ async function sendMessage(text) {
     speak(answer);
     if (localStorage.getItem(STORAGE.speak) === "false") setStatus("Готова к общению");
   } catch (error) {
-    console.error("Alice error:", error);
+    console.error("Jack error:", error);
     renderMessage("assistant", "⚠ " + (error.message || "Неизвестная ошибка."));
     setStatus("Ошибка подключения");
   } finally {
@@ -259,7 +259,7 @@ $("saveSettings").addEventListener("click", () => {
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", async () => {
-    try { await navigator.serviceWorker.register("./service-worker.js"); console.log("Alice PWA: Service Worker активен"); }
+    try { await navigator.serviceWorker.register("./service-worker.js"); console.log("Джек PWA: Service Worker активен"); }
     catch (error) { console.error("Ошибка регистрации SW:", error); }
   });
 }
@@ -271,7 +271,7 @@ $("installBtn").addEventListener("click", async () => {
   deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null; $("installBtn").hidden = true;
 });
-window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; setStatus("Алиса PRO установлена"); });
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; setStatus("Джек установлен"); });
 
 updateMode(); renderHistory(); initRecognition(); loadVoices();
-console.log("Алиса PRO запущена");
+console.log("Джек запущен");
