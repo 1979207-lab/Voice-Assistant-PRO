@@ -414,7 +414,7 @@ $("saveSettings").addEventListener("click", () => {
   localStorage.setItem(STORAGE.openrouterManualModel, $("openrouterManualModel").value.trim());
   localStorage.setItem(STORAGE.provider, $("providerSelect").value);
   localStorage.setItem(STORAGE.geminiModel, $("geminiModelSelect").value);
-  localStorage.setItem(STORAGE.ollamaUrl, $("ollamaUrlInput").value.trim().replace(/\\/$/, ""));
+  localStorage.setItem(STORAGE.ollamaUrl, $("ollamaUrlInput").value.trim().replace(/\/$/, ""));
   if (newKey !== oldKey) { accessToken = null; tokenExpires = 0; }
   localStorage.setItem(STORAGE.voice, $("voiceSelect").value);
   localStorage.setItem(STORAGE.model, $("modelSelect").value);
