@@ -62,7 +62,12 @@ function renderHistory() {
   }
   history.forEach(item => renderMessage(item.role, item.content));
 }
-function getProvider() { return localStorage.getItem(STORAGE.provider) || "openrouter"; }
+function getProvider() {
+  const saved = localStorage.getItem(STORAGE.provider);
+  // Если ранее был выбран Gemini, но ключ не добавлен, переключаемся на OpenRouter.
+  if (!saved || (saved === "gemini" && !localStorage.getItem(STORAGE.geminiKey)?.trim())) return "openrouter";
+  return saved;
+}
 function hasProviderCredentials() {
   const provider = getProvider();
   if (provider === "openrouter") return !!localStorage.getItem(STORAGE.openrouterKey)?.trim();
