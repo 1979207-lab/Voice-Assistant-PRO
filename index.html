@@ -51,7 +51,13 @@
     <h2>⚙ Настройки Джека</h2>
     <label for="nameInput">Как тебя называть?</label><input id="nameInput" placeholder="Твоё имя">
     <label for="providerSelect">Поставщик искусственного интеллекта</label>
-    <select id="providerSelect"><option value="openrouter">OpenRouter (бесплатные модели)</option><option value="gigachat">GigaChat</option><option value="ollama">Ollama (на этом ПК)</option><option value="gemini">Google Gemini</option></select>
+    <select id="providerSelect"><option value="nararouter">NaraRouter (автовыбор модели)</option><option value="openrouter">OpenRouter (бесплатные модели)</option><option value="gigachat">GigaChat</option><option value="ollama">Ollama (на этом ПК)</option><option value="gemini">Google Gemini</option></select>
+    <section id="nararouterSettings" class="hidden">
+      <label for="nararouterKeyInput">NaraRouter API key</label><textarea id="nararouterKeyInput" placeholder="Вставь ключ sk-nry-..." autocomplete="off"></textarea>
+      <label for="nararouterModelInput">Модель NaraRouter</label><input id="nararouterModelInput" value="auto/bynara" placeholder="auto/bynara">
+      <div class="hint">Автовыбор модели: auto/bynara. API: router.bynara.id. Бесплатный тариф включает одну модель; остальные модели и дополнительные тарифы могут быть платными. Проверяй баланс и условия в кабинете.</div>
+      <div class="hint">Ключ сохраняется в этом браузере. На публичной GitHub Pages его потенциально могут прочитать скрипты сайта. Не используй этот ключ на общедоступном устройстве.</div>
+    </section>
     <section id="openrouterSettings" class="hidden">
       <label for="openrouterKeyInput">OpenRouter API key</label><textarea id="openrouterKeyInput" placeholder="Вставь ключ sk-or-..." autocomplete="off"></textarea>
       <label for="openrouterModelSelect">Выбор модели OpenRouter</label><select id="openrouterModelSelect"><option value="openrouter/free">Автовыбор бесплатной модели (рекомендуется)</option><option value="manual">Ввести ID модели вручную</option></select><button type="button" id="refreshOpenRouterModels" class="small-btn" style="width:100%;margin-top:8px">↻ Обновить список бесплатных моделей</button><div id="openrouterModelsStatus" class="hint">Список бесплатных моделей загрузится при открытии настроек.</div>
