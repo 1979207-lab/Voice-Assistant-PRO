@@ -235,7 +235,10 @@ async function requestGemini(userText) {
   return answer;
 }
 async function requestOllama(userText) {
-  const base = (localStorage.getItem(STORAGE.ollamaUrl) || "").trim().replace(/\\/$/, "");
+  const base = (localStorage.getItem(STORAGE.ollamaUrl) || "http://localhost:8080").trim().replace(/\/$/, "");
+  if (location.protocol === "https:" && /^http:\/\//i.test(base)) {
+    throw new Error("Браузер блокирует HTTP-подключение к Ollama со страницы HTTPS. На компьютере открой локальную версию Джека: http://localhost:8080. На GitHub Pages используй Gemini.");
+  }
   const endpoint = base ? base + "/api/chat" : "/api/chat";
   const context = history.slice(0, -1).slice(-CONFIG.contextMessages).map(item => ({role:item.role, content:item.content}));
   const name = getName();
@@ -298,7 +301,7 @@ function openSettings() {
   $("providerSelect").value = getProvider();
   $("geminiKeyInput").value = localStorage.getItem(STORAGE.geminiKey) || "";
   $("geminiModelSelect").value = localStorage.getItem(STORAGE.geminiModel) || "gemini-2.5-flash";
-  $("ollamaUrlInput").value = localStorage.getItem(STORAGE.ollamaUrl) || "";
+  $("ollamaUrlInput").value = localStorage.getItem(STORAGE.ollamaUrl) || "http://localhost:8080";
   $("keyInput").value = localStorage.getItem(STORAGE.key) || "";
   $("modelSelect").value = localStorage.getItem(STORAGE.model) || "GigaChat";
   $("speakCheckbox").checked = localStorage.getItem(STORAGE.speak) !== "false";
