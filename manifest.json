@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Алиса PRO — Голосовой помощник",
+  "short_name": "Алиса PRO",
+  "description": "Голосовой помощник на базе GigaChat",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d19",
+  "theme_color": "#090d19",
+  "icons": [{
+    "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23090d19'/%3E%3Ccircle cx='256' cy='256' r='145' fill='%237d6cff'/%3E%3Cpath d='M210 155 Q210 115 256 115 Q302 115 302 155 L302 265 Q302 310 256 310 Q210 310 210 265Z' fill='white'/%3E%3Cpath d='M150 245 Q150 350 256 350 Q362 350 362 245 M256 350 V405 M200 405 H312' fill='none' stroke='white' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E",
+    "sizes": "512x512",
+    "type": "image/svg+xml",
+    "purpose": "any maskable"
+  }]
+}

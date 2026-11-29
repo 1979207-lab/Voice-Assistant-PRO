@@ -1,31 +1,64 @@
-<!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827"><meta name="description" content="Бесплатный голосовой ИИ-помощник">
-<title>Голосовой помощник PRO</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--text:#eef4ff;--muted:#9aabc4;--accent:#70a5ff;--line:#293750}
-[data-theme=light]{color-scheme:light;--bg:#eef3fa;--panel:#fff;--text:#182337;--muted:#61718a;--accent:#2769d8;--line:#d6dfec}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:760px;margin:auto;padding:20px 14px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(23px,5vw,32px);margin:8px 0}.sub,.hint{color:var(--muted);font-size:13px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
-input,textarea,button{font:inherit}input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
-textarea{min-height:76px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
-button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
-button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
-#mic{width:76px;height:76px;border-radius:50%;font-size:28px;display:block;margin:8px auto}#mic.listening{background:#e34f65;box-shadow:0 0 0 9px #e34f6522}
-#status{text-align:center;color:var(--accent);font-weight:650;min-height:25px}#chat{display:flex;flex-direction:column;gap:10px;max-height:48vh;overflow:auto}
-.msg{padding:11px 13px;border-radius:14px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#2459a6;color:white}
-.assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.toolbar button{font-size:13px}.small{font-size:12px;color:var(--muted)}@media(min-width:600px){main{padding-top:36px}.panel{padding:20px}}
-</style></head><body><main>
-<div class="top"><div><div class="sub">Локальный ИИ · голос · умный дом</div><h1>Голосовой помощник PRO</h1></div><button id="theme" class="secondary" type="button">☀️ / 🌙</button></div>
-<section class="panel"><label class="small" for="username">Как к вам обращаться?</label><div class="row" style="margin-top:6px"><input id="username" maxlength="40" placeholder="Ваше имя"><button id="saveName" type="button">Сохранить</button></div>
-<label class="small" for="apiBase" style="display:block;margin-top:12px">Адрес сервера ИИ (для GitHub Pages — адрес Node.js-сервера)</label><div class="row" style="margin-top:6px"><input id="apiBase" type="url" placeholder="https://ваш-сервер:8080"><button id="saveApi" type="button">Сохранить</button></div><div class="toolbar"><button id="voiceToggle" class="secondary" type="button">Озвучка: включена</button><button id="clear" class="secondary" type="button">Очистить историю</button></div></section>
-<section class="panel"><div id="chat" aria-live="polite"></div><button id="mic" type="button" title="Начать распознавание">🎙️</button><div id="status" role="status">Готов к работе</div>
-<p class="hint" id="speechHint">Нажмите микрофон или напишите сообщение ниже.</p><form id="sendForm"><textarea id="message" placeholder="Напишите сообщение..." required></textarea>
-<div class="row" style="margin-top:8px"><button type="submit" style="flex:1">Отправить</button><button id="stopSpeech" class="secondary" type="button">Стоп</button></div></form></section>
-<section class="panel"><strong>Умный дом — демонстрационный режим</strong><p class="hint">Команды «включи свет на кухне» и «выключи свет в спальне» пока только имитируются.</p><div id="haResult" class="small">Эмулятор готов.</div></section>
-<p class="small">История хранится в этом браузере. Распознавание речи может использовать облачную службу браузера. GitHub Pages публикует интерфейс; для ИИ нужен отдельно запущенный сервер.</p>
-</main><script src="./app.js" defer></script></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d19">
+  <meta name="description" content="Алиса PRO — голосовой помощник на базе GigaChat">
+  <title>Алиса PRO</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    *{box-sizing:border-box} :root{color-scheme:dark;--bg:#090d19;--panel:#111a2c;--panel2:#17243b;--text:#f0f4ff;--muted:#91a1bd;--accent:#8272ff;--border:#263650}
+    body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 5%,#222b54 0%,transparent 50%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer;min-height:44px}
+    .app{width:100%;max-width:720px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding:18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:23px;font-weight:800;letter-spacing:1px}.subtitle{font-size:12px;color:var(--muted)}
+    .header-buttons{display:flex;gap:8px}.small-btn{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:12px;padding:9px 13px}
+    .status{text-align:center;color:#b7c5e0;font-size:14px;margin-top:20px;min-height:22px}.mode{display:block;margin:8px auto;width:fit-content;color:#f2c56b;font-size:11px;border:1px solid #80632a;border-radius:20px;padding:5px 12px}
+    .assistant-area{display:flex;flex-direction:column;align-items:center;padding:25px 0}.mic{width:148px;height:148px;border-radius:50%;color:white;font-size:52px;background:linear-gradient(145deg,#8272ff,#3547bb);box-shadow:0 0 45px #6555e566;transition:transform .2s,box-shadow .2s}
+    .mic:active{transform:scale(.94)}.mic.listening{animation:pulse 1.2s infinite}@keyframes pulse{0%,100%{box-shadow:0 0 20px #8272ff88;transform:scale(1)}50%{box-shadow:0 0 65px #8272ff;transform:scale(1.07)}}
+    .mic-label{margin-top:16px;color:var(--muted);font-size:13px}.chat{flex:1;min-height:180px;max-height:43vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:12px 0;scroll-behavior:smooth}
+    .message{max-width:88%;padding:13px 15px;border-radius:16px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}.user{align-self:flex-end;background:#394b91;border-bottom-right-radius:4px}.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--border);border-bottom-left-radius:4px}
+    .message-label{display:block;font-size:10px;color:#b8c5e5;margin-bottom:5px}.input-area{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
+    .input-area input{flex:1;min-width:0;height:50px;padding:0 15px;color:white;background:var(--panel);border:1px solid var(--border);border-radius:14px;outline:none}
+    .send{min-width:54px;border-radius:14px;background:var(--accent);color:white;font-size:21px}.bottom-actions{display:flex;justify-content:center;gap:10px;padding-top:12px}
+    .bottom-actions button{flex:1;background:var(--panel2);color:white;border:1px solid var(--border);border-radius:12px;font-size:12px}
+    .settings{position:fixed;inset:0;z-index:10;background:#000b;display:none;align-items:center;justify-content:center;padding:14px}.settings.open{display:flex}
+    .settings-card{width:100%;max-width:460px;max-height:90dvh;overflow-y:auto;padding:22px;background:#111a2c;border:1px solid var(--border);border-radius:20px}
+    .settings-card h2{margin-top:0}.settings-card label{display:block;font-size:13px;margin:17px 0 7px;color:#b9c7e3}
+    .settings-card input:not([type=checkbox]),.settings-card textarea,.settings-card select{width:100%;padding:12px;background:#090f1d;border:1px solid var(--border);border-radius:10px;color:white}
+    .settings-card textarea{min-height:90px;resize:vertical}.settings-actions{display:flex;gap:10px;margin-top:20px}.settings-actions button{flex:1;border-radius:12px;color:white;background:var(--accent)}
+    .settings-actions .cancel{background:#29364e}.hint{color:var(--muted);font-size:11px;line-height:1.5;margin-top:8px}.hidden{display:none!important}
+    @media(min-width:700px){body{display:flex;align-items:center;justify-content:center;padding:24px}.app{min-height:min(900px,calc(100dvh - 48px));max-height:900px;border:1px solid var(--border);border-radius:25px;background:#0c1322ee;box-shadow:0 20px 80px #0008}.chat{max-height:50vh}}
+    @media(max-width:380px){.app{padding:12px}.mic{width:125px;height:125px}.brand{font-size:20px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><div class="brand">✦ АЛИСА PRO</div><div class="subtitle">Твой персональный помощник</div></div>
+    <div class="header-buttons"><button class="small-btn" id="installBtn" hidden>⬇ Установить</button><button class="small-btn" id="settingsBtn" aria-label="Настройки">⚙</button></div>
+  </header>
+  <div class="status" id="status">Готова к общению</div>
+  <div class="mode hidden" id="modeBadge">Упрощённый режим</div>
+  <section class="assistant-area"><button class="mic" id="micBtn" aria-label="Начать голосовой ввод">🎙</button><div class="mic-label" id="micLabel">Нажми и говори</div></section>
+  <main class="chat" id="chat" aria-live="polite"><div class="message assistant"><span class="message-label">АЛИСА</span>Привет! Я Алиса. Чем могу помочь?</div></main>
+  <form class="input-area" id="chatForm"><input id="userInput" type="text" placeholder="Напиши сообщение..." autocomplete="off" required><button class="send" type="submit" aria-label="Отправить">➤</button></form>
+  <div class="bottom-actions"><button id="stopBtn">◼ Стоп</button><button id="clearBtn">🗑 История</button></div>
+</div>
+<div class="settings" id="settings">
+  <div class="settings-card">
+    <h2>⚙ Настройки Алисы</h2>
+    <label for="nameInput">Как тебя называть?</label><input id="nameInput" placeholder="Твоё имя">
+    <label for="keyInput">GigaChat Authorization key</label><textarea id="keyInput" placeholder="Вставь Authorization key" autocomplete="off"></textarea>
+    <div class="hint">Ключ сохраняется локально в браузере и используется для GigaChat. Любой скрипт сайта потенциально может его прочитать. Не размещай личный ключ на публичном сайте.</div>
+    <label for="voiceSelect">Голос помощника</label><select id="voiceSelect"><option value="">Автоматический русский голос</option></select>
+    <label for="modelSelect">Модель</label><select id="modelSelect"><option value="GigaChat">GigaChat</option><option value="GigaChat-Pro">GigaChat Pro</option><option value="GigaChat-Max">GigaChat Max</option></select>
+    <label><input type="checkbox" id="speakCheckbox" checked style="width:auto"> Озвучивать ответы</label>
+    <div class="settings-actions"><button id="saveSettings">Сохранить</button><button class="cancel" id="closeSettings">Закрыть</button></div>
+    <p class="hint">Очистка истории удаляет сообщения, но сохраняет имя и ключ.</p>
+  </div>
+</div>
+<script src="./app.js" defer></script>
+</body>
+</html>
