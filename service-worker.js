@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "jack-v5";
+const CACHE_NAME = "jack-v6";
 const APP_FILES = ["./", "./index.html", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", event => {
