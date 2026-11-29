@@ -338,6 +338,42 @@ $("clearBtn").addEventListener("click", () => {
 $("settingsBtn").addEventListener("click", event => { event.preventDefault(); openSettings(); });
 $("settingsBtn").addEventListener("pointerup", event => { event.preventDefault(); openSettings(); });
 $("closeSettings").addEventListener("click", () => $("settings").classList.remove("open"));
+async function loadOpenRouterModels() {
+  const select = $("openrouterModelSelect");
+  const status = $("openrouterModelsStatus");
+  const previous = localStorage.getItem(STORAGE.openrouterModel) || select.value || "openrouter/free";
+  status.textContent = "Загружаю актуальный список бесплатных моделей…";
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/models", {headers:{"Accept":"application/json"}});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const payload = await response.json();
+    const freeModels = (payload.data || []).filter(model =>
+      typeof model.id === "string" &&
+      model.id.endsWith(":free") &&
+      Number(model.pricing?.prompt) === 0 &&
+      Number(model.pricing?.completion) === 0 &&
+      (model.architecture?.output_modalities || []).includes("text")
+    ).sort((a,b) => (a.name || a.id).localeCompare(b.name || b.id));
+    const options = [
+      {value:"openrouter/free", label:"Автовыбор бесплатной модели (рекомендуется)"},
+      ...freeModels.map(model => ({value:model.id,label:(model.name || model.id) + " · бесплатно"})),
+      {value:"manual",label:"Ввести ID модели вручную"}
+    ];
+    select.replaceChildren();
+    for (const item of options) {
+      const option=document.createElement("option");
+      option.value=item.value; option.textContent=item.label; select.appendChild(option);
+    }
+    select.value = options.some(item=>item.value===previous) ? previous : "openrouter/free";
+    status.textContent = freeModels.length
+      ? "Найдено бесплатных текстовых моделей: " + freeModels.length + ". Список обновляется с OpenRouter."
+      : "Не удалось найти бесплатные текстовые модели. Можно оставить автоматический выбор.";
+    updateProviderFields();
+  } catch (error) {
+    status.textContent = "Не удалось загрузить список моделей. Проверь интернет; автоматический выбор openrouter/free всё равно доступен.";
+  }
+}
+
 function openSettings() {
   $("nameInput").value = getName();
   $("providerSelect").value = getProvider();
@@ -352,6 +388,7 @@ function openSettings() {
   $("speakCheckbox").checked = localStorage.getItem(STORAGE.speak) !== "false";
   updateProviderFields();
   $("settings").classList.add("open"); loadVoices();
+  if ($("providerSelect").value === "openrouter") loadOpenRouterModels();
 }
 function loadVoices() {
   const select = $("voiceSelect"), previous = localStorage.getItem(STORAGE.voice) || "";
@@ -366,6 +403,7 @@ function loadVoices() {
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
 $("providerSelect").addEventListener("change", updateProviderFields);
 $("openrouterModelSelect").addEventListener("change", updateProviderFields);
+$("refreshOpenRouterModels").addEventListener("click", loadOpenRouterModels);
 $("saveSettings").addEventListener("click", () => {
   localStorage.setItem(STORAGE.name, $("nameInput").value.trim());
   const newKey = $("keyInput").value.trim(), oldKey = localStorage.getItem(STORAGE.key);
