@@ -9,7 +9,7 @@ if(req.method==="OPTIONS"){const origin=process.env.ALLOWED_ORIGIN;if(!origin||r
 if(req.method==="POST"&&url.pathname==="/api/chat"){
 let body="";req.on("data",c=>{body+=c;if(body.length>1e6)req.destroy();});req.on("end",async()=>{
 try{const {messages}=JSON.parse(body);if(!Array.isArray(messages))return json(res,400,{error:"messages должен быть массивом"});
-const r=await fetch(process.env.OLLAMA_URL||"http://127.0.0.1:11434/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:process.env.OLLAMA_MODEL||"qwen2.5:3b",messages,stream:false,format:"json"})});
+const r=await fetch(process.env.OLLAMA_URL||"http://127.0.0.1:11434/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:process.env.OLLAMA_MODEL||"qwen2.5:3b",messages,stream:false})});
 const d=await r.json();if(!r.ok)return json(res,502,{error:d.error||"Ошибка Ollama"});json(res,200,{content:d.message?.content||""});
 }catch(e){json(res,502,{error:"Ollama недоступна. Запустите её и скачайте модель.",detail:e.message});}});return;}
 if(req.method!=="GET"){res.writeHead(405);return res.end("Method Not Allowed");}
