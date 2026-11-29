@@ -225,7 +225,8 @@ $("clearBtn").addEventListener("click", () => {
   history = []; localStorage.removeItem(STORAGE.history); renderHistory(); setStatus("История очищена");
 });
 
-$("settingsBtn").addEventListener("click", openSettings);
+$("settingsBtn").addEventListener("click", event => { event.preventDefault(); openSettings(); });
+$("settingsBtn").addEventListener("pointerup", event => { event.preventDefault(); openSettings(); });
 $("closeSettings").addEventListener("click", () => $("settings").classList.remove("open"));
 function openSettings() {
   $("nameInput").value = getName();
