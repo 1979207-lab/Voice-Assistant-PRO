@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Алиса PRO — Голосовой помощник",
-  "short_name": "Алиса PRO",
-  "description": "Голосовой помощник на базе GigaChat",
+  "name": "Джек — Голосовой помощник",
+  "short_name": "Джек",
+  "description": "Голосовой помощник Джек",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
