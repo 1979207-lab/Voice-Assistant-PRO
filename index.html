@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090d19">
-  <meta name="description" content="Алиса PRO — голосовой помощник на базе GigaChat">
-  <title>Алиса PRO</title>
+  <meta name="description" content="Джек — голосовой помощник">
+  <title>Джек</title>
   <link rel="manifest" href="./manifest.json">
   <style>
     *{box-sizing:border-box} :root{color-scheme:dark;--bg:#090d19;--panel:#111a2c;--panel2:#17243b;--text:#f0f4ff;--muted:#91a1bd;--accent:#8272ff;--border:#263650}
@@ -36,19 +36,19 @@
 <body>
 <div class="app">
   <header>
-    <div><div class="brand">✦ АЛИСА PRO</div><div class="subtitle">Твой персональный помощник</div></div>
+    <div><div class="brand">✦ ДЖЕК</div><div class="subtitle">Твой персональный помощник</div></div>
     <div class="header-buttons"><button class="small-btn" id="installBtn" hidden>⬇ Установить</button><button type="button" class="small-btn" id="settingsBtn" aria-label="Открыть настройки" title="Настройки">⚙ Настройки</button></div>
   </header>
   <div class="status" id="status">Готова к общению</div>
   <div class="mode hidden" id="modeBadge">Упрощённый режим</div>
   <section class="assistant-area"><button class="mic" id="micBtn" aria-label="Начать голосовой ввод">🎙</button><div class="mic-label" id="micLabel">Нажми и говори</div></section>
-  <main class="chat" id="chat" aria-live="polite"><div class="message assistant"><span class="message-label">АЛИСА</span>Привет! Я Алиса. Чем могу помочь?</div></main>
+  <main class="chat" id="chat" aria-live="polite"><div class="message assistant"><span class="message-label">ДЖЕК</span>Привет! Я Джек. Чем могу помочь?</div></main>
   <form class="input-area" id="chatForm"><input id="userInput" type="text" placeholder="Напиши сообщение..." autocomplete="off" required><button class="send" type="submit" aria-label="Отправить">➤</button></form>
   <div class="bottom-actions"><button id="stopBtn">◼ Стоп</button><button id="clearBtn">🗑 История</button></div>
 </div>
 <div class="settings" id="settings">
   <div class="settings-card">
-    <h2>⚙ Настройки Алисы</h2>
+    <h2>⚙ Настройки Джека</h2>
     <label for="nameInput">Как тебя называть?</label><input id="nameInput" placeholder="Твоё имя">
     <label for="keyInput">GigaChat Authorization key</label><textarea id="keyInput" placeholder="Вставь Authorization key" autocomplete="off"></textarea>
     <div class="hint">Ключ сохраняется локально в браузере и используется для GigaChat. Любой скрипт сайта потенциально может его прочитать. Не размещай личный ключ на публичном сайте.</div>
