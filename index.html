@@ -50,10 +50,23 @@
   <div class="settings-card">
     <h2>⚙ Настройки Джека</h2>
     <label for="nameInput">Как тебя называть?</label><input id="nameInput" placeholder="Твоё имя">
-    <label for="keyInput">GigaChat Authorization key</label><textarea id="keyInput" placeholder="Вставь Authorization key" autocomplete="off"></textarea>
-    <div class="hint">Ключ сохраняется локально в браузере и используется для GigaChat. Любой скрипт сайта потенциально может его прочитать. Не размещай личный ключ на публичном сайте.</div>
+    <label for="providerSelect">Поставщик искусственного интеллекта</label>
+    <select id="providerSelect"><option value="gemini">Google Gemini</option><option value="ollama">Ollama (на этом ПК)</option><option value="gigachat">GigaChat</option></select>
+    <section id="geminiSettings">
+      <label for="geminiKeyInput">Gemini API key</label><textarea id="geminiKeyInput" placeholder="Вставь ключ из Google AI Studio" autocomplete="off"></textarea>
+      <label for="geminiModelSelect">Модель Gemini</label><select id="geminiModelSelect"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option></select>
+      <div class="hint">Ключ сохраняется в этом браузере. На публичной GitHub Pages его потенциально могут прочитать скрипты сайта. Для личного использования не передавай ссылку с доступом к устройству другим людям.</div>
+    </section>
+    <section id="ollamaSettings" class="hidden">
+      <label for="ollamaUrlInput">Адрес локального сервера Джека</label><input id="ollamaUrlInput" placeholder="http://localhost:8080">
+      <div class="hint">На компьютере открой Джек через http://localhost:8080 и запусти Ollama. Этот режим рассчитан на работу с локальным сервером на том же устройстве.</div>
+    </section>
+    <section id="gigachatSettings" class="hidden">
+      <label for="keyInput">GigaChat Authorization key</label><textarea id="keyInput" placeholder="Вставь Authorization key" autocomplete="off"></textarea>
+      <label for="modelSelect">Модель GigaChat</label><select id="modelSelect"><option value="GigaChat">GigaChat</option><option value="GigaChat-Pro">GigaChat Pro</option><option value="GigaChat-Max">GigaChat Max</option></select>
+      <div class="hint">Прямой вызов GigaChat из браузера может блокироваться CORS или сертификатом.</div>
+    </section>
     <label for="voiceSelect">Голос помощника</label><select id="voiceSelect"><option value="">Автоматический русский голос</option></select>
-    <label for="modelSelect">Модель</label><select id="modelSelect"><option value="GigaChat">GigaChat</option><option value="GigaChat-Pro">GigaChat Pro</option><option value="GigaChat-Max">GigaChat Max</option></select>
     <label><input type="checkbox" id="speakCheckbox" checked style="width:auto"> Озвучивать ответы</label>
     <div class="settings-actions"><button id="saveSettings">Сохранить</button><button class="cancel" id="closeSettings">Закрыть</button></div>
     <p class="hint">Очистка истории удаляет сообщения, но сохраняет имя и ключ.</p>
