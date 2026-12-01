@@ -13,7 +13,7 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  key: "alice_auth_key", naraKey: "jack_nararouter_key", naraModel: "jack_nararouter_model", geminiKey: "jack_gemini_key", openrouterKey: "jack_openrouter_key", openrouterModel: "jack_openrouter_model", openrouterManualModel: "jack_openrouter_manual_model", provider: "jack_provider",
+  key: "alice_auth_key", naraModel: "jack_nararouter_model", geminiKey: "jack_gemini_key", openrouterKey: "jack_openrouter_key", openrouterModel: "jack_openrouter_model", openrouterManualModel: "jack_openrouter_manual_model", provider: "jack_provider",
   ollamaUrl: "jack_ollama_url", geminiModel: "jack_gemini_model",
   name: "alice_user_name", history: "alice_history", voice: "alice_voice",
   model: "alice_model", speak: "alice_speak"
@@ -70,7 +70,7 @@ function getProvider() {
 }
 function hasProviderCredentials() {
   const provider = getProvider();
-  if (provider === "nararouter") return !!localStorage.getItem(STORAGE.naraKey)?.trim();
+  if (provider === "nararouter") return true;
   if (provider === "openrouter") return !!localStorage.getItem(STORAGE.openrouterKey)?.trim();
   if (provider === "gemini") return !!localStorage.getItem(STORAGE.geminiKey)?.trim();
   if (provider === "gigachat") return !!localStorage.getItem(STORAGE.key)?.trim();
@@ -407,7 +407,6 @@ async function loadOpenRouterModels() {
 function openSettings() {
   $("nameInput").value = getName();
   $("providerSelect").value = getProvider();
-  $("nararouterKeyInput").value = localStorage.getItem(STORAGE.naraKey) || "";
   $("nararouterModelInput").value = localStorage.getItem(STORAGE.naraModel) || "auto/bynara";
   $("openrouterKeyInput").value = localStorage.getItem(STORAGE.openrouterKey) || "";
   $("openrouterModelSelect").value = localStorage.getItem(STORAGE.openrouterModel) || "openrouter/free";
@@ -441,7 +440,6 @@ $("saveSettings").addEventListener("click", () => {
   const newKey = $("keyInput").value.trim(), oldKey = localStorage.getItem(STORAGE.key);
   localStorage.setItem(STORAGE.key, newKey);
   localStorage.setItem(STORAGE.geminiKey, $("geminiKeyInput").value.trim());
-  localStorage.setItem(STORAGE.naraKey, $("nararouterKeyInput").value.trim());
   localStorage.setItem(STORAGE.naraModel, $("nararouterModelInput").value.trim() || "auto/bynara");
   localStorage.setItem(STORAGE.openrouterKey, $("openrouterKeyInput").value.trim());
   localStorage.setItem(STORAGE.openrouterModel, $("openrouterModelSelect").value);
