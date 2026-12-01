@@ -244,26 +244,24 @@ async function requestOpenRouter(userText) {
 }
 
 async function requestNaraRouter(userText) {
-  const key = localStorage.getItem(STORAGE.naraKey)?.trim();
-  if (!key) throw new Error("Добавь NaraRouter API key в настройках. Ключ начинается с sk-nry-.");
   const model = (localStorage.getItem(STORAGE.naraModel) || "auto/bynara").trim() || "auto/bynara";
   const context = history.slice(0, -1).slice(-CONFIG.contextMessages).map(item => ({role:item.role, content:item.content}));
   const name = getName();
   const messages = [{role:"system",content:CONFIG.systemPrompt},...context,{role:"user",content:name ? `Обращайся ко мне по имени ${name}, если это уместно.\\n${userText}` : userText}];
   let response;
   try {
-    response = await fetch("https://router.bynara.id/v1/chat/completions", {
+    response = await fetch("https://jack-ai-proxy.1979207.workers.dev/v1/chat/completions", {
       method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key,"Accept":"application/json"},
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({model,messages,temperature:0.7,max_tokens:700})
     });
-  } catch { throw new Error("Не удалось подключиться к NaraRouter. Проверь интернет и доступность сервиса."); }
+  } catch { throw new Error("Не удалось подключиться к защищённому серверу Джека. Проверь интернет и доступность Cloudflare Worker."); }
   const data = await response.json().catch(()=>({}));
   if (!response.ok) {
-    const message = data?.error?.message || data?.message || "";
-    if (response.status === 401) throw new Error("NaraRouter: API-ключ недействителен. Проверь ключ.");
+    const message = data?.error?.message || data?.message || data?.details || "";
+    if (response.status === 401) throw new Error("NaraRouter: API-ключ недействителен. Проверь секрет NARA_API_KEY в Cloudflare.");
     if (response.status === 402) throw new Error("NaraRouter: недостаточно средств или не подключён подходящий тариф. Проверь баланс и тариф в кабинете.");
-    if (response.status === 403) throw new Error("NaraRouter: доступ к модели запрещён для твоего тарифа. Проверь доступные модели.");
+    if (response.status === 403) throw new Error("Доступ к NaraRouter или Worker запрещён. Проверь настройки доступа.");
     if (response.status === 429) throw new Error("NaraRouter: превышен лимит запросов или дневная квота. Попробуй позже.");
     throw new Error(message || `Ошибка NaraRouter: HTTP ${response.status}`);
   }
